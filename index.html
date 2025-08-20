@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار علم الأحياء التفاعلي</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e8f5e8 0%, #b8e6b8 50%, #87ceeb 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .floating-cells {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .floating-cell {
+            position: absolute;
+            font-size: 20px;
+            animation: float 15s infinite linear;
+            opacity: 0.3;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+            }
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            color: #2d5016;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .progress-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .plant-growth {
+            font-size: 4rem;
+            transition: all 0.5s ease;
+        }
+
+        .progress-bar {
+            width: 300px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            margin-bottom: 20px;
+        }
+
+        .level-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .level-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .level-btn.easy {
+            background: #81C784;
+            color: white;
+        }
+
+        .level-btn.medium {
+            background: #4FC3F7;
+            color: white;
+        }
+
+        .level-btn.hard {
+            background: #9575CD;
+            color: white;
+        }
+
+        .level-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .level-btn.active {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .question-container {
+            display: none;
+            text-align: center;
+        }
+
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question {
+            font-size: 1.4rem;
+            color: #2d5016;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            padding: 15px 25px;
+            border: 2px solid #4CAF50;
+            border-radius: 15px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+
+        .option:hover {
+            background: #f1f8e9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.2);
+        }
+
+        .option.correct {
+            background: #4CAF50;
+            color: white;
+            border-color: #388E3C;
+        }
+
+        .option.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #d32f2f;
+        }
+
+        .feedback {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            display: none;
+        }
+
+        .feedback.correct {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 2px solid #4caf50;
+        }
+
+        .feedback.incorrect {
+            background: #ffebee;
+            color: #c62828;
+            border: 2px solid #f44336;
+        }
+
+        .next-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .next-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .completion-screen {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .completion-screen.active {
+            display: block;
+            animation: celebrationAnimation 1s ease;
+        }
+
+        @keyframes celebrationAnimation {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .badge {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: #8B4513;
+            padding: 20px;
+            border-radius: 20px;
+            margin: 20px 0;
+            font-size: 1.5rem;
+            font-weight: bold;
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
+        }
+
+        .floating-leaves {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .leaf {
+            position: absolute;
+            font-size: 30px;
+            animation: leafFall 3s ease-in-out;
+        }
+
+        @keyframes leafFall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .restart-btn {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            background: #1976D2;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-cells" id="floatingCells"></div>
+    <div class="floating-leaves" id="floatingLeaves"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🔬 اختبار علم الأحياء التفاعلي 🧬</h1>
+            <p>اكتشف عالم الأحياء الرائع واجعل نبتتك تنمو!</p>
+            
+            <div class="progress-container">
+                <div class="plant-growth" id="plantGrowth">🌱</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <span id="scoreDisplay">0/0</span>
+            </div>
+        </div>
+
+        <div class="quiz-container">
+            <div class="level-selector" id="levelSelector">
+                <button class="level-btn easy" onclick="selectLevel('easy')">🌱 مبتدئ</button>
+                <button class="level-btn medium" onclick="selectLevel('medium')">🌿 متوسط</button>
+                <button class="level-btn hard" onclick="selectLevel('hard')">🌳 متقدم</button>
+            </div>
+
+            <div class="question-container" id="questionContainer">
+                <div class="question" id="questionText"></div>
+                <div class="options" id="optionsContainer"></div>
+                <div class="feedback" id="feedback"></div>
+                <button class="next-btn" id="nextBtn" onclick="nextQuestion()">السؤال التالي</button>
+            </div>
+
+            <div class="completion-screen" id="completionScreen">
+                <h2>🎉 مبروك! لقد أكملت الاختبار! 🎉</h2>
+                <div class="badge">
+                    🏆 عالم أحياء صغير 🔬🧪🧬
+                </div>
+                <p id="finalScore"></p>
+                <button class="restart-btn" onclick="restartQuiz()">ابدأ من جديد</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = {
+            easy: [
+                {
+                    question: "🦠 ما هي أصغر وحدة في الكائن الحي؟",
+                    options: ["الخلية", "النسيج", "العضو", "الجهاز"],
+                    correct: 0,
+                    feedback: "ممتاز! 🌱 الخلية هي أصغر وحدة حية في جسم الكائن الحي"
+                },
+                {
+                    question: "🌱 ما اسم العملية التي تصنع بها النباتات غذاءها؟",
+                    options: ["التنفس", "التمثيل الضوئي", "الهضم", "الإخراج"],
+                    correct: 1,
+                    feedback: "رائع! 🌿 التمثيل الضوئي هو العملية التي تحول بها النباتات ضوء الشمس إلى غذاء"
+                },
+                {
+                    question: "🐸 أي من هذه الحيوانات من البرمائيات؟",
+                    options: ["السمك", "الضفدع", "الطائر", "الثعبان"],
+                    correct: 1,
+                    feedback: "ممتاز! 🌳 الضفدع من البرمائيات لأنه يعيش في الماء وعلى اليابسة"
+                }
+            ],
+            medium: [
+                {
+                    question: "🧫 ما هو الجزء المسؤول عن التحكم في الخلية؟",
+                    options: ["الغشاء الخلوي", "النواة", "السيتوبلازم", "الميتوكوندريا"],
+                    correct: 1,
+                    feedback: "ممتاز! 🌱 النواة هي مركز التحكم في الخلية وتحتوي على الحمض النووي"
+                },
+                {
+                    question: "🌿 أين تحدث عملية التمثيل الضوئي في النبات؟",
+                    options: ["الجذور", "الساق", "البلاستيدات الخضراء", "الأزهار"],
+                    correct: 2,
+                    feedback: "رائع! 🌿 البلاستيدات الخضراء تحتوي على الكلوروفيل اللازم للتمثيل الضوئي"
+                },
+                {
+                    question: "🦅 ما هي خاصية الطيور التي تميزها عن باقي الحيوانات؟",
+                    options: ["لها عيون", "لها ريش", "تتنفس الهواء", "لها قلب"],
+                    correct: 1,
+                    feedback: "ممتاز! 🌳 الريش هو الخاصية المميزة للطيور فقط"
+                }
+            ],
+            hard: [
+                {
+                    question: "🧬 ما هو الجزيء الذي يحمل المعلومات الوراثية؟",
+                    options: ["البروتين", "الكربوهيدرات", "الحمض النووي DNA", "الدهون"],
+                    correct: 2,
+                    feedback: "ممتاز! 🌱 الحمض النووي DNA يحمل جميع المعلومات الوراثية للكائن الحي"
+                },
+                {
+                    question: "🔬 ما هي وظيفة الميتوكوندريا في الخلية؟",
+                    options: ["تخزين الماء", "إنتاج الطاقة", "حماية الخلية", "نقل المواد"],
+                    correct: 1,
+                    feedback: "رائع! 🌿 الميتوكوندريا تُسمى محطة الطاقة في الخلية"
+                },
+                {
+                    question: "🧪 ما هو التصنيف الصحيح للإنسان؟",
+                    options: ["فقاريات - ثدييات", "لافقاريات - زواحف", "فقاريات - طيور", "لافقاريات - أسماك"],
+                    correct: 0,
+                    feedback: "ممتاز! 🌳 الإنسان من الفقاريات والثدييات"
+                }
+            ]
+        };
+
+        let currentLevel = '';
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let totalQuestions = 0;
+        let answered = false;
+
+        function createFloatingCells() {
+            const container = document.getElementById('floatingCells');
+            const cells = ['🔬🦠', '🧫', '🧬', '🌱'];
+            
+            setInterval(() => {
+                const cell = document.createElement('div');
+                cell.className = 'floating-cell';
+                cell.textContent = cells[Math.floor(Math.random() * cells.length)];
+                cell.style.left = Math.random() * 100 + '%';
+                cell.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                container.appendChild(cell);
+
+                setTimeout(() => {
+                    if (cell.parentNode) {
+                        cell.parentNode.removeChild(cell);
+                    }
+                }, 20000);
+            }, 2000);
+        }
+
+        function selectLevel(level) {
+            currentLevel = level;
+            currentQuestionIndex = 0;
+            score = 0;
+            totalQuestions = questions[level].length;
+            answered = false;
+
+            document.querySelectorAll('.level-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.level-btn.${level}`).classList.add('active');
+
+            document.getElementById('completionScreen').classList.remove('active');
+            document.getElementById('questionContainer').classList.add('active');
+            document.getElementById('levelSelector').style.display = 'none';
+
+            updateProgress();
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = questions[currentLevel][currentQuestionIndex];
+            document.getElementById('questionText').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.onclick = () => selectOption(index);
+                optionsContainer.appendChild(optionElement);
+            });
+
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'none';
+            answered = false;
+        }
+
+        function selectOption(selectedIndex) {
+            if (answered) return;
+            
+            answered = true;
+            const question = questions[currentLevel][currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+            const feedback = document.getElementById('feedback');
+            
+            options.forEach((option, index) => {
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                } else if (index === selectedIndex && index !== question.correct) {
+                    option.classList.add('incorrect');
+                }
+                option.style.pointerEvents = 'none';
+            });
+
+            if (selectedIndex === question.correct) {
+                score++;
+                feedback.textContent = question.feedback;
+                feedback.className = 'feedback correct';
+                growPlant();
+            } else {
+                feedback.textContent = "❌ إجابة خاطئة. " + question.feedback;
+                feedback.className = 'feedback incorrect';
+            }
+
+            feedback.style.display = 'block';
+            updateProgress();
+
+            if (currentQuestionIndex < totalQuestions - 1) {
+                document.getElementById('nextBtn').style.display = 'inline-block';
+            } else {
+                setTimeout(completeQuiz, 1500);
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            showQuestion();
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + (answered ? 1 : 0)) / totalQuestions) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('scoreDisplay').textContent = `${score}/${totalQuestions}`;
+        }
+
+        function growPlant() {
+            const plantGrowth = document.getElementById('plantGrowth');
+            const growthStages = ['🌱', '🌿', '🌳'];
+            const currentStage = Math.min(Math.floor((score / totalQuestions) * growthStages.length), growthStages.length - 1);
+            plantGrowth.textContent = growthStages[currentStage];
+        }
+
+        function completeQuiz() {
+            document.getElementById('questionContainer').classList.remove('active');
+            document.getElementById('completionScreen').classList.add('active');
+            
+            const percentage = Math.round((score / totalQuestions) * 100);
+            document.getElementById('finalScore').textContent = `نتيجتك: ${score}/${totalQuestions} (${percentage}%)`;
+            
+            createFloatingLeaves();
+        }
+
+        function createFloatingLeaves() {
+            const container = document.getElementById('floatingLeaves');
+            
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const leaf = document.createElement('div');
+                    leaf.className = 'leaf';
+                    leaf.textContent = '🍃';
+                    leaf.style.left = Math.random() * 100 + '%';
+                    leaf.style.animationDelay = Math.random() * 2 + 's';
+                    container.appendChild(leaf);
+
+                    setTimeout(() => {
+                        if (leaf.parentNode) {
+                            leaf.parentNode.removeChild(leaf);
+                        }
+                    }, 3000);
+                }, i * 100);
+            }
+        }
+
+        function restartQuiz() {
+            document.getElementById('completionScreen').classList.remove('active');
+            document.getElementById('levelSelector').style.display = 'flex';
+            document.getElementById('plantGrowth').textContent = '🌱';
+            document.getElementById('progressFill').style.width = '0%';
+            document.getElementById('scoreDisplay').textContent = '0/0';
+            
+            document.querySelectorAll('.level-btn').forEach(btn => btn.classList.remove('active'));
+        }
+
+        createFloatingCells();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97235e5a207a2cf9',t:'MTc1NTcwODQwNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
